@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FlowBoard Pro | Executive Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+ <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<div id="app">
+  <div id="sidebar-backdrop"></div>
+
+  <!-- SIDEBAR  -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="10" fill="rgba(20,184,166,0.12)"/>
+        <rect x="7" y="9" width="7" height="10" rx="2" fill="#14B8A6"/>
+        <rect x="7" y="21" width="7" height="5" rx="1.5" fill="rgba(20,184,166,0.3)"/>
+        <rect x="16" y="9" width="7" height="5.5" rx="2" fill="#C0392B"/>
+        <rect x="16" y="16.5" width="7" height="9.5" rx="2" fill="rgba(192,57,43,0.3)"/>
+        <rect x="25.5" y="11" width="2.5" height="14" rx="1.25" fill="#10B981"/>
+      </svg>
+      <div>
+        <div class="logo-text">FlowBoard Pro</div>
+        <div class="logo-sub">Executive Analytics</div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">Overall Progress</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="stats-section">
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value" id="stat-total">0</div></div>
+      <div class="stat-card"><div class="stat-label">Done</div><div class="stat-value done" id="stat-done-count">0</div></div>
+      <div class="stat-card"><div class="stat-label"><span class="stat-dot" style="background:var(--accent-todo)"></span>To Do</div><div class="stat-value todo" id="stat-todo">0</div></div>
+      <div class="stat-card"><div class="stat-label"><span class="stat-dot" style="background:var(--accent-prog)"></span>Active</div><div class="stat-value prog" id="stat-prog">0</div></div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-label">Filter by Priority</div>
+      <div class="filter-pills">
+        <button class="filter-pill active" data-filter="all">All</button>
+        <button class="filter-pill high" data-filter="High">High</button>
+        <button class="filter-pill medium" data-filter="Medium">Medium</button>
+        <button class="filter-pill low" data-filter="Low">Low</button>
+      </div>
+    </div>
+
+    <div class="sort-section">
+      <div class="sort-label">Sort Board By</div>
+      <div class="sort-pills">
+        <button class="sort-pill active" data-sort="default">Default</button>
+        <button class="sort-pill" data-sort="priority">Priority</button>
+        <button class="sort-pill" data-sort="duedate">Due Date</button>
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <div class="chart-header">
+        <span class="chart-title" id="sidebar-chart-title">Time per Task</span>
+        <div class="chart-tabs">
+          <button class="chart-tab active" data-chart="time">Time</button>
+          <button class="chart-tab" data-chart="donut">Priority</button>
+        </div>
+      </div>
+      <div class="chart-wrapper">
+        <div class="chart-empty" id="chart-empty">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="9" y="6" width="4" height="14" rx="1"/><rect x="15" y="13" width="4" height="7" rx="1"/></svg>
+          <div>Complete tasks to<br/>see analytics</div>
+        </div>
+        <canvas id="sidebar-chart" style="display:none"></canvas>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN  -->
+  <main id="main">
+
+    <!-- KPI Strip -->
+    <div id="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-icon emerald">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-val" id="kpi-efficiency">—</div>
+          <div class="kpi-label">Efficiency Rate</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon teal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-val" id="kpi-throughput">—</div>
+          <div class="kpi-label">Throughput / hr</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon crimson">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-val" id="kpi-overdue">—</div>
+          <div class="kpi-label">Overdue Ratio</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon amber">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-val" id="kpi-avgcycle">—</div>
+          <div class="kpi-label">Avg Cycle Time</div>
+        </div>
+      </div>
+      <div class="kpi-sep"></div>
+    </div>
+
+    <!-- Topbar -->
+    <div id="topbar">
+      <button id="btn-sidebar-toggle" aria-label="Toggle menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="topbar-title">Project Board</span>
+      <div class="topbar-sep"></div>
+      <div class="search-wrap">
+        <span class="search-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input id="search-input" type="text" placeholder="Search tasks…" autocomplete="off"/>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+        <svg id="theme-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="theme-label">Light</span>
+      </button>
+      <button id="btn-analytics">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button id="btn-export">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export CSV ↗</span>
+      </button>
+      <button id="btn-add-task">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Add Task</span>
+      </button>
+    </div>
+
+    <!-- Board -->
+    <div id="board">
+      <div class="kanban-col" id="col-todo" data-status="todo" style="--col-accent:var(--accent-todo)">
+        <div class="col-header">
+          <span class="col-dot" style="background:var(--accent-todo)"></span>
+          <span class="col-name">To Do</span>
+          <span class="col-count" id="count-todo">0</span>
+        </div>
+        <div class="col-body" id="body-todo"><div class="col-drop-placeholder">Drop here</div></div>
+      </div>
+      <div class="kanban-col" id="col-in-progress" data-status="in-progress" style="--col-accent:var(--accent-prog)">
+        <div class="col-header">
+          <span class="col-dot" style="background:var(--accent-prog)"></span>
+          <span class="col-name">In Progress</span>
+          <span class="col-count" id="count-in-progress">0</span>
+        </div>
+        <div class="col-body" id="body-in-progress"><div class="col-drop-placeholder">Drop here</div></div>
+      </div>
+      <div class="kanban-col" id="col-done" data-status="done" style="--col-accent:var(--accent-done)">
+        <div class="col-header">
+          <span class="col-dot" style="background:var(--accent-done)"></span>
+          <span class="col-name">Done</span>
+          <span class="col-count" id="count-done">0</span>
+        </div>
+        <div class="col-body" id="body-done"><div class="col-drop-placeholder">Drop here</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ANALYTICS PANEL  -->
+<div id="analytics-panel">
+  <div class="panel-header">
+    <span class="panel-title">Analytics Dashboard</span>
+    <button class="panel-close" id="panel-close">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="panel-tabs">
+    <button class="panel-tab active" data-tab="velocity">Velocity & Burnup</button>
+    <button class="panel-tab" data-tab="cfd">Flow Diagram</button>
+    <button class="panel-tab" data-tab="priority">Priority Mix</button>
+  </div>
+  <div class="panel-body" id="panel-body">
+    <!-- injected by JS -->
+  </div>
+</div>
+
+<!-- ════ MODAL ════ -->
+<div id="modal-overlay">
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">New Task</h2>
+      <button class="modal-close" id="modal-close" aria-label="Close">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="task-title">Task Title *</label>
+      <input class="form-input" id="task-title" type="text" placeholder="e.g. Fix navigation bug" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="task-desc">Description</label>
+      <textarea class="form-textarea" id="task-desc" placeholder="Brief description…"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1">
+        <label class="form-label" for="task-due">Due Date</label>
+        <input class="form-input" id="task-due" type="date"/>
+      </div>
+      <div class="form-group" style="flex:1">
+        <label class="form-label">Priority</label>
+        <div class="priority-select-wrap">
+          <input class="priority-option" type="radio" name="priority" id="p-high" value="High"/>
+          <label for="p-high">▲ High</label>
+          <input class="priority-option" type="radio" name="priority" id="p-medium" value="Medium" checked/>
+          <label for="p-medium">— Med</label>
+          <input class="priority-option" type="radio" name="priority" id="p-low" value="Low"/>
+          <label for="p-low">▼ Low</label>
+        </div>
+      </div>
+    </div>
+    <input type="hidden" id="edit-task-id" value=""/>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn-primary" id="modal-submit">Create Task</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+ <script src="script.js"></script>
+</body>
+</html>
